@@ -1,0 +1,136 @@
+{
+  "generated_at_utc": "2026-11-27T12:49:15.403717+00:00",
+  "dataset": {
+    "total_rows": 10000,
+    "total_columns_raw": 14,
+    "missing_values_total": 0,
+    "normal_count": 9661,
+    "failure_count": 339,
+    "failure_rate_pct": 3.39,
+    "train_rows": 8000,
+    "test_rows": 2000,
+    "train_failures": 271,
+    "test_failures": 68,
+    "features_used": [
+      "Type",
+      "Air temperature [K]",
+      "Process temperature [K]",
+      "Rotational speed [rpm]",
+      "Torque [Nm]",
+      "Tool wear [min]"
+    ],
+    "dropped_id_columns": [
+      "UDI",
+      "Product ID"
+    ],
+    "dropped_leakage_columns": [
+      "TWF",
+      "HDF",
+      "PWF",
+      "OSF",
+      "RNF"
+    ]
+  },
+  "best_model_key": "gradient_boosting",
+  "best_model_name": "Gradient Boosting Classifier",
+  "models": {
+    "gradient_boosting": {
+      "model_key": "gradient_boosting",
+      "model_name": "Gradient Boosting Classifier",
+      "accuracy": 0.966,
+      "precision": 0.5,
+      "recall": 0.8088,
+      "f1_score": 0.618,
+      "roc_auc": 0.9601,
+      "accuracy_pct": 96.6,
+      "precision_pct": 50.0,
+      "recall_pct": 80.88,
+      "f1_score_pct": 61.8,
+      "roc_auc_pct": 96.01,
+      "confusion_matrix": {
+        "matrix": [
+          [
+            1877,
+            55
+          ],
+          [
+            13,
+            55
+          ]
+        ],
+        "tn": 1877,
+        "fp": 55,
+        "fn": 13,
+        "tp": 55
+      }
+    },
+    "logistic_regression": {
+      "model_key": "logistic_regression",
+      "model_name": "Logistic Regression (Baseline)",
+      "accuracy": 0.8245,
+      "precision": 0.1418,
+      "recall": 0.8235,
+      "f1_score": 0.2419,
+      "roc_auc": 0.907,
+      "accuracy_pct": 82.45,
+      "precision_pct": 14.18,
+      "recall_pct": 82.35,
+      "f1_score_pct": 24.19,
+      "roc_auc_pct": 90.7,
+      "confusion_matrix": {
+        "matrix": [
+          [
+            1593,
+            339
+          ],
+          [
+            12,
+            56
+          ]
+        ],
+        "tn": 1593,
+        "fp": 339,
+        "fn": 12,
+        "tp": 56
+      }
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "Torque [Nm]",
+      "label_id": "Torsi [Nm]",
+      "importance": 0.3534,
+      "importance_pct": 35.34
+    },
+    {
+      "feature": "Rotational speed [rpm]",
+      "label_id": "Kecepatan Putar [rpm]",
+      "importance": 0.3161,
+      "importance_pct": 31.61
+    },
+    {
+      "feature": "Tool wear [min]",
+      "label_id": "Keausan Alat [menit]",
+      "importance": 0.2588,
+      "importance_pct": 25.88
+    },
+    {
+      "feature": "Air temperature [K]",
+      "label_id": "Suhu Udara [K]",
+      "importance": 0.051,
+      "importance_pct": 5.1
+    },
+    {
+      "feature": "Process temperature [K]",
+      "label_id": "Suhu Proses [K]",
+      "importance": 0.0181,
+      "importance_pct": 1.81
+    },
+    {
+      "feature": "Type",
+      "label_id": "Tipe Produk/Mesin (Type)",
+      "importance": 0.0027,
+      "importance_pct": 0.27
+    }
+  ]
+}

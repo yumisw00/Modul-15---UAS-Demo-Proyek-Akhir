@@ -1,0 +1,157 @@
+{% extends "predictor/base.html" %}
+{% load static %}
+
+{% block title %}Evaluasi Model — PrediMaint{% endblock %}
+
+{% block hero %}
+<section class="hero hero-compact">
+  <div class="container">
+    <span class="eyebrow">EVALUASI &amp; VALIDASI OBJEKTIF</span>
+    <h1>Transparansi performa model machine learning.</h1>
+    <p class="hero-subtitle" style="margin-bottom: 0;">
+      Seluruh metrik bersumber langsung dari pengujian pada {{ dataset_info.test_rows }} data uji (stratified split 80:20, bebas data leakage) di <code>artifacts/metrics.json</code>.
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="content-section" style="margin-top: 2rem;">
+  <div class="kpi-grid" aria-label="Ringkasan metrik model terbaik">
+    <div class="kpi-card">
+      <div class="kpi-label">Accuracy</div>
+      <div class="kpi-value">{{ best_model_metrics.accuracy_pct }}%</div>
+      <div class="kpi-sub">Akurasi keseluruhan</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Precision (Gagal)</div>
+      <div class="kpi-value">{{ best_model_metrics.precision_pct }}%</div>
+      <div class="kpi-sub">Ketepatan alarm kegagalan</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Recall (Gagal)</div>
+      <div class="kpi-value">{{ best_model_metrics.recall_pct }}%</div>
+      <div class="kpi-sub">Cakupan kegagalan terdeteksi</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">F1-Score (Gagal)</div>
+      <div class="kpi-value">{{ best_model_metrics.f1_score_pct }}%</div>
+      <div class="kpi-sub">Keseimbangan Precision &amp; Recall</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ROC-AUC</div>
+      <div class="kpi-value">{{ best_model_metrics.roc_auc_pct }}%</div>
+      <div class="kpi-sub">Daya pisah antar kelas</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">PERBANDINGAN MODEL</span>
+        <h2>{{ gb_metrics.model_name }} vs {{ lr_metrics.model_name }}</h2>
+        <p>Evaluasi pada data uji yang identik ({{ dataset_info.test_rows }} data; {{ dataset_info.test_failures }} kasus gagal aktual).</p>
+      </div>
+      <span class="status-pill pill-normal">{{ total_history_count }} riwayat tersimpan</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Accuracy</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1-Score</th>
+            <th>ROC-AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-model-best">
+            <td>{{ gb_metrics.model_name }}</td>
+            <td>{{ gb_metrics.accuracy_pct }}%</td>
+            <td>{{ gb_metrics.precision_pct }}%</td>
+            <td>{{ gb_metrics.recall_pct }}%</td>
+            <td>{{ gb_metrics.f1_score_pct }}%</td>
+            <td>{{ gb_metrics.roc_auc_pct }}%</td>
+          </tr>
+          <tr>
+            <td>{{ lr_metrics.model_name }}</td>
+            <td>{{ lr_metrics.accuracy_pct }}%</td>
+            <td>{{ lr_metrics.precision_pct }}%</td>
+            <td>{{ lr_metrics.recall_pct }}%</td>
+            <td>{{ lr_metrics.f1_score_pct }}%</td>
+            <td>{{ lr_metrics.roc_auc_pct }}%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap" style="margin-top: 1.5rem;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Fitur Sensor</th>
+            <th>Kontribusi Relatif</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for feat in feature_importances %}
+            <tr>
+              <td>{{ feat.label_id }}</td>
+              <td><strong>{{ feat.importance_pct }}%</strong></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="charts-grid">
+      <article class="chart-card">
+        <div class="chart-heading">
+          <div class="chart-title-group">
+            <span class="chart-index">01</span>
+            <h3>Confusion Matrix</h3>
+          </div>
+          <span class="chart-tag">KLASIFIKASI</span>
+        </div>
+        <p class="chart-desc">
+          TN={{ best_model_metrics.confusion_matrix.tn }} &middot; FP={{ best_model_metrics.confusion_matrix.fp }} &middot; FN={{ best_model_metrics.confusion_matrix.fn }} &middot; TP={{ best_model_metrics.confusion_matrix.tp }}
+        </p>
+        <button
+          type="button"
+          class="chart-zoom-trigger"
+          data-lightbox-caption="01 Confusion Matrix — {{ best_model_metrics.model_name }}"
+          aria-label="Perbesar grafik Confusion Matrix"
+        >
+          <img src="{% static 'predictor/confusion_matrix.png' %}" alt="Confusion Matrix Gradient Boosting Classifier">
+          <span class="chart-zoom-hint">Klik grafik untuk memperbesar</span>
+        </button>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-heading">
+          <div class="chart-title-group">
+            <span class="chart-index">02</span>
+            <h3>Feature Importance</h3>
+          </div>
+          <span class="chart-tag">FITUR UTAMA</span>
+        </div>
+        <p class="chart-desc">
+          Peringkat pengaruh parameter fisik terhadap keputusan model.
+        </p>
+        <button
+          type="button"
+          class="chart-zoom-trigger"
+          data-lightbox-caption="02 Feature Importance — {{ best_model_metrics.model_name }}"
+          aria-label="Perbesar grafik Feature Importance"
+        >
+          <img src="{% static 'predictor/feature_importance.png' %}" alt="Feature Importance Gradient Boosting Classifier">
+          <span class="chart-zoom-hint">Klik grafik untuk memperbesar</span>
+        </button>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}
